@@ -1,4 +1,5 @@
 # Whoop MCP Server
+
 Python Package License: MIT Python 3.12
 
 A Model Context Protocol (MCP) server that provides access to the Whoop API. It allows language models to query cycles, recovery, strain, and workout data from the Whoop API.
@@ -8,19 +9,38 @@ A Model Context Protocol (MCP) server that provides access to the Whoop API. It 
 The server exposes the following tools:
 
 ### Cycle Queries
+
 - `get_cycle_collection(start_date: str, end_date: str)`: Get cycle data for a specific date range
 - `get_latest_cycle()`: Get the most recent cycle data
 
 ### Recovery and Strain
+
 - `get_recovery_data(start_date: str, end_date: str)`: Get recovery data for a specific date range
 - `get_strain_data(start_date: str, end_date: str)`: Get strain data for a specific date range
 - `get_average_strain(days: int = 7)`: Calculate average strain over specified number of days
 
 ### Profile and Authentication
+
 - `get_profile()`: Get user profile information
 - `check_auth_status()`: Check authentication status with Whoop API
 
 Dates should be provided in ISO format (YYYY-MM-DD).
+
+## Installation
+
+```bash
+# Install uv if you don't have it
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Clone and install dependencies
+git clone https://github.com/ctvidic/whoop-mcp-server.git
+cd whoop-mcp-server
+uv sync
+
+# Copy and configure environment variables
+cp config/.env.example config/.env
+# Edit config/.env and add your WHOOP_EMAIL and WHOOP_PASSWORD
+```
 
 ## Usage
 
@@ -32,17 +52,17 @@ Update your `claude_desktop_config.json` (located in `~/Library/Application\ Sup
 
 ```json
 {
-    "mcpServers": {
-        "Whoop": {
-            "command": "python",
-            "args": ["/path/to/whoop/src/whoop_server.py"],
-            "cwd": "/path/to/whoop",
-            "env": {
-                "WHOOP_EMAIL": "your.email@example.com",
-                "WHOOP_PASSWORD": "your_password"
-            }
-        }
+  "mcpServers": {
+    "Whoop": {
+      "command": "python",
+      "args": ["/path/to/whoop/src/whoop_server.py"],
+      "cwd": "/path/to/whoop",
+      "env": {
+        "WHOOP_EMAIL": "your.email@example.com",
+        "WHOOP_PASSWORD": "your_password"
+      }
     }
+  }
 }
 ```
 
@@ -66,6 +86,7 @@ Once connected, you can ask Claude questions like:
 ## Error Handling
 
 The server provides human-readable error messages for common issues:
+
 - Invalid date formats
 - API authentication errors
 - Network connectivity problems
@@ -74,16 +95,18 @@ The server provides human-readable error messages for common issues:
 ## Project Structure
 
 ```
-whoop/
+whoop-mcp-server/
 ├── src/
 │   ├── whoop_server.py      # MCP server implementation
 │   └── whoop_http_server.py # HTTP API server implementation
 ├── config/
-│   └── .env                 # Environment variables
-├── requirements.txt         # Python dependencies
-└── run_whoop_server.sh     # Script to run HTTP server
+│   ├── .env.example         # Environment variables template
+│   └── .env                 # Your credentials (gitignored)
+├── pyproject.toml           # Project metadata and dependencies
+├── uv.lock                  # Locked dependency versions
+└── run_whoop_server.sh      # Script to run HTTP server
 ```
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details. 
+This project is licensed under the MIT License - see the LICENSE file for details.

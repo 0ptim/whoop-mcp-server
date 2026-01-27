@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from dotenv import load_dotenv
 import logging
 
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
 from whoop import WhoopClient
 
 # Configure logging

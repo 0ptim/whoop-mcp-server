@@ -1,6 +1,6 @@
-# Whoop MCP Server
+# WHOOP MCP Server
 
-A Model Context Protocol (MCP) server that provides access to the Whoop API, allowing AI assistants like Claude Code, Cursor, etc. to query your cycles, recovery, sleep, strain, and workout data.
+A Model Context Protocol (MCP) server that provides access to the WHOOP API, allowing AI assistants like Claude Code, Cursor, etc. to query your cycles, recovery, sleep, strain, and workout data.
 
 ## Quick Start
 
@@ -16,7 +16,7 @@ cd whoop-mcp-server
 uv sync
 ```
 
-### 2. Get Whoop API Credentials
+### 2. Get WHOOP API Credentials
 
 1. Go to [WHOOP Developer Dashboard](https://developer-dashboard.whoop.com/)
 2. Accept the API terms of use
@@ -46,7 +46,7 @@ Edit `config/whoop_config.json` and fill in your credentials:
 }
 ```
 
-### 4. Authenticate with Whoop
+### 4. Authenticate with WHOOP
 
 Run the authentication script to complete the OAuth flow:
 
@@ -63,7 +63,7 @@ As this varies by client, please refer to your client's documentation.
 ```json
 {
   "servers": {
-    "Whoop": {
+    "WHOOP": {
       "command": "uv",
       "args": [
         "--directory",
@@ -81,7 +81,7 @@ As this varies by client, please refer to your client's documentation.
 
 ## Available Tools
 
-Once connected, your agent can use these tools to query your Whoop data:
+Once connected, your agent can use these tools to query your WHOOP data:
 
 ### User Data
 
@@ -117,7 +117,7 @@ Once connected, your agent can use these tools to query your Whoop data:
 ### Authentication issues
 
 1. Delete `config/.whoop_token.json` and re-run `uv run python src/test_auth.py`
-2. Ensure your redirect URI in the Whoop Developer Dashboard matches `http://localhost:1234`
+2. Ensure your redirect URI in the WHOOP Developer Dashboard matches `http://localhost:1234`
 
 ### Token expired
 

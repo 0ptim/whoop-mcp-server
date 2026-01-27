@@ -24,7 +24,7 @@ wheels/
 .env
 .env.*
 
-# Whoop config (contains secrets)
+# WHOOP config (contains secrets)
 config/whoop_config.json
 config/.whoop_token.json
 

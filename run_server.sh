@@ -1,5 +1,5 @@
 #!/bin/bash
-# Script to start the Whoop MCP server
+# Script to start the WHOOP MCP server
 
 # Get the absolute path of the script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,7 +14,7 @@ source "$SCRIPT_DIR/venv/bin/activate"
 echo "Activated virtual environment" >&2
 
 # Print debug information
-echo "Starting Whoop MCP server..." >&2
+echo "Starting WHOOP MCP server..." >&2
 echo "Current directory: $(pwd)" >&2
 echo "Python executable: $(which python)" >&2
 echo "Python version: $(python --version)" >&2

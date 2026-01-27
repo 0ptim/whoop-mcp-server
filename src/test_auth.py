@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Test script for Whoop OAuth authentication using whoopy library.
+Test script for WHOOP OAuth authentication using whoopy library.
 This will help complete the OAuth flow and save tokens for later use.
 """
 

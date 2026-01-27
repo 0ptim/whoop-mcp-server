@@ -17,5 +17,5 @@ else
 fi
 echo "Activated virtual environment" >&2
 
-# Run the Whoop server
+# Run the WHOOP server
 python src/whoop_http_server.py 

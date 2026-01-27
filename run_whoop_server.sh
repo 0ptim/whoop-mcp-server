@@ -7,7 +7,14 @@ SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$SCRIPT_DIR"
 
 # Activate the virtual environment
-source "$SCRIPT_DIR/venv/bin/activate"
+if [ -d "$SCRIPT_DIR/venv" ]; then
+    source "$SCRIPT_DIR/venv/bin/activate"
+elif [ -d "$SCRIPT_DIR/.venv" ]; then
+    source "$SCRIPT_DIR/.venv/bin/activate"
+else
+    echo "Virtual environment not found!"
+    exit 1
+fi
 echo "Activated virtual environment" >&2
 
 # Run the Whoop server

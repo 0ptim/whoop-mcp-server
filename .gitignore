@@ -23,10 +23,10 @@ wheels/
 # Environment files
 .env
 .env.*
-!.env.example
-config/.env
-config/.env.*
-!config/.env.example
+
+# Whoop config (contains secrets)
+config/whoop_config.json
+config/.whoop_token.json
 
 # Virtual Environment
 venv/

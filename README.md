@@ -4,6 +4,11 @@
 
 _(unofficial)_
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![MCP](https://img.shields.io/badge/MCP-Compatible-green.svg)](https://modelcontextprotocol.io)
+
 A Model Context Protocol (MCP) server that provides access to the WHOOP API, allowing AI assistants like Claude Code, Cursor, etc. to query your cycles, recovery, sleep, strain, and workout data.
 
 > Originally inspired by [ctvidic/whoop-mcp-server](https://github.com/ctvidic/whoop-mcp-server)

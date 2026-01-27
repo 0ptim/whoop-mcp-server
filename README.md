@@ -167,6 +167,21 @@ uv run mypy src/
 uv run pre-commit install
 ```
 
+### Testing
+
+Run tests with pytest:
+
+```bash
+# Run all tests
+uv run pytest
+
+# Run only integration tests (requires valid WHOOP token)
+uv run pytest -m integration
+
+# Run only unit tests (no API connection needed)
+uv run pytest -m "not integration"
+```
+
 ## License
 
 MIT License - see LICENSE file for details.

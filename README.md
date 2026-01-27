@@ -1,3 +1,5 @@
+![WHOOP MCP Server Banner](banner.jpeg)
+
 # WHOOP MCP Server
 
 _(unofficial)_

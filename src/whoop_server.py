@@ -38,9 +38,7 @@ _token_path: Path | None = None
 WHOOP_API_BASE = "https://api.prod.whoop.com/developer/v2"
 
 
-def _make_api_request(
-    endpoint: str, params: dict[str, Any] | None = None
-) -> dict[str, Any]:
+def _make_api_request(endpoint: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
     """Make a direct API request to WHOOP API (bypasses whoopy for buggy endpoints)."""
     if not _token_path or not _token_path.exists():
         raise RuntimeError("Token file not available")
@@ -97,6 +95,12 @@ def initialize_whoop_client() -> None:
             config_path=str(config_path), token_path=str(token_path)
         )
         logger.info("Successfully initialized Whoopy Client")
+
+        # Trigger initialization which handles token refresh, then save refreshed token
+        # This ensures the refreshed token is persisted to disk
+        _ = whoop_client.user  # Triggers _ensure_initialized() -> token refresh
+        whoop_client.save_token(str(token_path))
+        logger.info("Token refreshed and saved")
     except Exception as e:
         logger.error(f"Initialization failed: {str(e)}")
         logger.error("You may need to authenticate first. Run: python src/test_auth.py")
@@ -338,9 +342,7 @@ def get_workouts(days: int = 10, sport: str | None = None) -> list[dict[str, Any
         start = end - timedelta(days=days)
 
         if sport:
-            workouts = whoop_client.workouts.get_by_sport(
-                sport_name=sport, start=start, end=end
-            )
+            workouts = whoop_client.workouts.get_by_sport(sport_name=sport, start=start, end=end)
             if not workouts:
                 return [{"error": f"No workout data available for sport '{sport}'"}]
         else:
@@ -469,16 +471,12 @@ def get_health_summary(days: int = 3) -> dict[str, Any]:
                 summary["sleep"] = {
                     "hours": sleep.duration_hours,
                     "performance": (
-                        sleep.score.sleep_performance_percentage
-                        if sleep.score
-                        else None
+                        sleep.score.sleep_performance_percentage if sleep.score else None
                     ),
                     "efficiency": (
                         sleep.score.sleep_efficiency_percentage if sleep.score else None
                     ),
-                    "respiratory_rate": (
-                        sleep.score.respiratory_rate if sleep.score else None
-                    ),
+                    "respiratory_rate": (sleep.score.respiratory_rate if sleep.score else None),
                 }
 
             daily_summaries.append(summary)

@@ -1,5 +1,5 @@
 git+https://github.com/modelcontextprotocol/python-sdk.git
-whoop>=0.1.2
+whoop==0.1.0
 authlib>=1.6.6
 fastapi>=0.68.0
 uvicorn>=0.15.0

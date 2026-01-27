@@ -84,23 +84,6 @@ def test_get_user_body_measurements():
 
 
 @pytest.mark.integration
-def test_get_latest_cycle():
-    """Verify get_latest_cycle returns valid data from real API."""
-    result = whoop_server.get_latest_cycle.fn()
-
-    if is_auth_error(result):
-        pytest.skip("Token expired - run: uv run python src/test_auth.py")
-
-    if "error" in result:
-        assert result["error"] == "No cycle data available"
-        print("⚠ No cycle data available")
-    else:
-        assert "cycle" in result
-        assert "timestamp" in result
-        print(f"✓ Latest cycle retrieved, strain: {result.get('strain', 'N/A')}")
-
-
-@pytest.mark.integration
 def test_get_cycles():
     """Verify get_cycles returns list of cycles."""
     result = whoop_server.get_cycles.fn(days=7)
@@ -141,23 +124,6 @@ def test_get_average_strain():
 
 
 @pytest.mark.integration
-def test_get_latest_sleep():
-    """Verify get_latest_sleep returns valid data."""
-    result = whoop_server.get_latest_sleep.fn()
-
-    if is_auth_error(result):
-        pytest.skip("Token expired - run: uv run python src/test_auth.py")
-
-    if "error" in result:
-        assert result["error"] == "No sleep data available"
-        print("⚠ No sleep data available")
-    else:
-        assert "sleep" in result
-        assert "timestamp" in result
-        print("✓ Latest sleep retrieved")
-
-
-@pytest.mark.integration
 def test_get_sleeps():
     """Verify get_sleeps returns list of sleep entries."""
     result = whoop_server.get_sleeps.fn(days=7)
@@ -171,28 +137,6 @@ def test_get_sleeps():
         print(f"✓ Retrieved {len(result)} sleep entries")
     else:
         print("⚠ No sleep data available")
-
-
-@pytest.mark.integration
-def test_get_sleep_for_cycle():
-    """Verify get_sleep_for_cycle works with a real cycle."""
-    cycles_result = whoop_server.get_cycles.fn(days=7)
-
-    if is_auth_error(cycles_result[0] if cycles_result else {}):
-        pytest.skip("Token expired - run: uv run python src/test_auth.py")
-
-    if not cycles_result or "error" in cycles_result[0]:
-        pytest.skip("No cycles available to test sleep")
-
-    cycle_id = cycles_result[0]["cycle"]["id"]
-    result = whoop_server.get_sleep_for_cycle.fn(cycle_id=cycle_id)
-
-    if "error" in result:
-        print(f"⚠ No sleep for cycle {cycle_id}")
-    else:
-        assert "sleep" in result
-        assert "timestamp" in result
-        print(f"✓ Sleep retrieved for cycle {cycle_id}")
 
 
 @pytest.mark.integration
@@ -237,7 +181,7 @@ def test_get_workouts():
 
 @pytest.mark.integration
 def test_get_workouts_by_sport():
-    """Verify get_workouts_by_sport filters workouts by sport type."""
+    """Verify get_workouts with sport parameter filters workouts by sport type."""
     # First get some workouts to see what sports are available
     all_workouts = whoop_server.get_workouts.fn(days=30)
 
@@ -252,7 +196,7 @@ def test_get_workouts_by_sport():
     if not sport_name:
         pytest.skip("No sport name found in workout data")
 
-    result = whoop_server.get_workouts_by_sport.fn(sport_name=sport_name, days=30)
+    result = whoop_server.get_workouts.fn(days=30, sport=sport_name)
 
     if is_auth_error(result[0] if result else {}):
         pytest.skip("Token expired - run: uv run python src/test_auth.py")
@@ -306,6 +250,8 @@ def test_get_health_summary():
             assert "recovery" in first
             assert "strain" in first
             recovery_score = first["recovery"].get("score")
-            print(f"✓ Health summary: {len(summaries)} days, first recovery: {recovery_score}%")
+            print(
+                f"✓ Health summary: {len(summaries)} days, first recovery: {recovery_score}%"
+            )
         else:
             print("⚠ No daily summaries available")

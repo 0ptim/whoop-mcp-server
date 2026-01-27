@@ -104,34 +104,21 @@ Once connected, your agent can use these tools to query your WHOOP data:
 - `get_user_profile` - Get your profile information
 - `get_user_body_measurements` - Get height, weight, and max heart rate
 
-### Cycles & Strain
-
-- `get_latest_cycle` - Get the most recent cycle with strain score
-- `get_cycles(days)` - Get cycles for the specified number of days
-- `get_cycle_by_id(cycle_id)` - Get a specific cycle by ID
-- `get_average_strain(days)` - Calculate average strain over a period
-
-### Sleep
-
-- `get_sleep_for_cycle(cycle_id)` - Get sleep data for a specific cycle
-- `get_latest_sleep` - Get the most recent sleep data
-- `get_sleeps(days)` - Get sleep entries for the specified number of days
-- `get_sleep_by_id(sleep_id)` - Get a specific sleep entry by ID
-- `get_average_sleep_hours(days)` - Calculate average sleep duration
-
-### Recovery
-
-- `get_recoveries(days)` - Get recovery entries with HRV, RHR, recovery score, SpO2, and skin temperature
-
 ### Health Summary
 
 - `get_health_summary(days)` - **Recommended for health analysis!** Get a comprehensive daily summary combining recovery (score, HRV, RHR), sleep (hours, performance, efficiency), and strain data
 
-### Workouts
+### Detailed Data
 
-- `get_workouts(days)` - Get workout entries for the specified number of days
-- `get_workout_by_id(workout_id)` - Get a specific workout by ID
-- `get_workouts_by_sport(sport_name, days)` - Get workouts filtered by sport type
+- `get_recoveries(days)` - Get recovery entries with HRV, RHR, recovery score, SpO2, and skin temperature
+- `get_sleeps(days)` - Get sleep entries with stage breakdown, efficiency, and respiratory rate
+- `get_cycles(days)` - Get cycle data with strain scores, heart rate, and calories
+- `get_workouts(days, sport?)` - Get workouts, optionally filtered by sport (e.g., 'running', 'weightlifting')
+
+### Averages
+
+- `get_average_strain(days)` - Calculate average strain over a period
+- `get_average_sleep_hours(days)` - Calculate average sleep duration
 
 ## Troubleshooting
 

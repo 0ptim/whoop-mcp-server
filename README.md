@@ -4,6 +4,8 @@ _(unofficial)_
 
 A Model Context Protocol (MCP) server that provides access to the WHOOP API, allowing AI assistants like Claude Code, Cursor, etc. to query your cycles, recovery, sleep, strain, and workout data.
 
+> Originally inspired by [ctvidic/whoop-mcp-server](https://github.com/ctvidic/whoop-mcp-server)
+
 ## Quick Start
 
 ### 1. Install Dependencies
@@ -13,7 +15,7 @@ A Model Context Protocol (MCP) server that provides access to the WHOOP API, all
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Clone and install
-git clone https://github.com/ctvidic/whoop-mcp-server.git
+git clone https://github.com/0ptim/whoop-mcp-server.git
 cd whoop-mcp-server
 uv sync
 ```

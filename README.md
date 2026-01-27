@@ -1,6 +1,6 @@
 # Whoop MCP Server
 
-A Model Context Protocol (MCP) server that provides access to the Whoop API, allowing AI assistants like Claude to query your cycles, recovery, sleep, strain, and workout data.
+A Model Context Protocol (MCP) server that provides access to the Whoop API, allowing AI assistants like Claude Code, Cursor, etc. to query your cycles, recovery, sleep, strain, and workout data.
 
 ## Quick Start
 
@@ -56,17 +56,14 @@ uv run python src/test_auth.py
 
 A browser will open for you to authorize the app. After authorizing, copy the entire redirect URL and paste it back in the terminal. Your token will be saved for future use.
 
-### 5. Configure Claude Desktop
+### 5. Configure your MCP Client
 
-Add the server to your Claude Desktop configuration file:
-
-- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
-- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+As this varies by client, please refer to your client's documentation.
 
 ```json
 {
-  "mcpServers": {
-    "whoop": {
+  "servers": {
+    "Whoop": {
       "command": "uv",
       "args": [
         "--directory",
@@ -80,13 +77,11 @@ Add the server to your Claude Desktop configuration file:
 }
 ```
 
-> **Note:** Replace `/ABSOLUTE/PATH/TO/whoop-mcp-server` with the actual path to your cloned repository. Use `pwd` to get this path.
-
-Restart Claude Desktop to load the new configuration.
+> **Note:** Replace `/ABSOLUTE/PATH/TO/whoop-mcp-server` with the actual path to this cloned repository.
 
 ## Available Tools
 
-Once connected, Claude can use these tools to query your Whoop data:
+Once connected, your agent can use these tools to query your Whoop data:
 
 ### User Data
 
@@ -117,24 +112,7 @@ Once connected, Claude can use these tools to query your Whoop data:
 - `get_workouts(days)` - Get workout entries for the specified number of days
 - `get_workout_by_id(workout_id)` - Get a specific workout by ID
 
-## Example Queries
-
-Ask Claude questions like:
-
-- "What's my recovery score for today?"
-- "Show me my sleep data for the past week"
-- "What's my average strain over the last 7 days?"
-- "How much did I sleep on average this week?"
-- "Show me my recent workouts"
-
 ## Troubleshooting
-
-### Server not appearing in Claude Desktop
-
-1. Check your `claude_desktop_config.json` syntax is valid JSON
-2. Ensure the path to the project is absolute (not relative)
-3. Restart Claude Desktop completely (Cmd+Q on macOS)
-4. Check logs at `~/Library/Logs/Claude/mcp*.log` (macOS)
 
 ### Authentication issues
 
@@ -148,22 +126,6 @@ The token auto-refreshes, but if issues persist:
 ```bash
 rm config/.whoop_token.json
 uv run python src/test_auth.py
-```
-
-## Project Structure
-
-```
-whoop-mcp-server/
-├── src/
-│   ├── whoop_server.py      # MCP server implementation
-│   ├── whoop_http_server.py # HTTP API server (optional)
-│   └── test_auth.py         # OAuth authentication script
-├── config/
-│   ├── whoop_config.example.json  # Example configuration
-│   ├── whoop_config.json          # Your config (gitignored)
-│   └── .whoop_token.json          # OAuth token (gitignored)
-├── pyproject.toml
-└── README.md
 ```
 
 ## License

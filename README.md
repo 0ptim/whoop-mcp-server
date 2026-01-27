@@ -121,8 +121,11 @@ Once connected, your agent can use these tools to query your WHOOP data:
 
 ### Recovery
 
-- `get_recovery_for_cycle(cycle_id)` - Get recovery data for a specific cycle
-- `get_recoveries(days)` - Get multiple recovery entries for a time period
+- `get_recoveries(days)` - Get recovery entries with HRV, RHR, recovery score, SpO2, and skin temperature
+
+### Health Summary
+
+- `get_health_summary(days)` - **Recommended for health analysis!** Get a comprehensive daily summary combining recovery (score, HRV, RHR), sleep (hours, performance, efficiency), and strain data
 
 ### Workouts
 

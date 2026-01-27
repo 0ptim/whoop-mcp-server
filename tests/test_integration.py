@@ -272,27 +272,6 @@ def test_get_workouts_by_sport():
 
 
 @pytest.mark.integration
-def test_get_recovery_for_cycle():
-    """Verify get_recovery_for_cycle works with a real cycle."""
-    cycles_result = whoop_server.get_cycles.fn(days=7)
-
-    if is_auth_error(cycles_result[0] if cycles_result else {}):
-        pytest.skip("Token expired - run: uv run python src/test_auth.py")
-
-    if not cycles_result or "error" in cycles_result[0]:
-        pytest.skip("No cycles available to test recovery")
-
-    cycle_id = cycles_result[0]["cycle"]["id"]
-    result = whoop_server.get_recovery_for_cycle.fn(cycle_id=cycle_id)
-
-    if "error" in result:
-        print(f"⚠ No recovery for cycle {cycle_id}")
-    else:
-        assert "recovery" in result
-        print(f"✓ Recovery retrieved for cycle {cycle_id}")
-
-
-@pytest.mark.integration
 def test_get_recoveries():
     """Verify get_recoveries returns list of recovery entries."""
     result = whoop_server.get_recoveries.fn(days=7)
@@ -306,3 +285,27 @@ def test_get_recoveries():
         print(f"✓ Retrieved {len(result)} recovery entries")
     else:
         print("⚠ No recovery data available")
+
+
+@pytest.mark.integration
+def test_get_health_summary():
+    """Verify get_health_summary returns combined health data."""
+    result = whoop_server.get_health_summary.fn(days=3)
+
+    if is_auth_error(result):
+        pytest.skip("Token expired - run: uv run python src/test_auth.py")
+
+    if "error" in result:
+        print(f"⚠ Health summary error: {result['error']}")
+    else:
+        assert "daily_summaries" in result
+        assert "days_analyzed" in result
+        summaries = result["daily_summaries"]
+        if summaries:
+            first = summaries[0]
+            assert "recovery" in first
+            assert "strain" in first
+            recovery_score = first["recovery"].get("score")
+            print(f"✓ Health summary: {len(summaries)} days, first recovery: {recovery_score}%")
+        else:
+            print("⚠ No daily summaries available")

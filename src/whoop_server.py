@@ -5,12 +5,14 @@ This server exposes methods to query the Whoop API for cycles, recovery, sleep, 
 Uses the whoopy library (v0.3.0+) with OAuth2 authentication.
 """
 
+import json
 import logging
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import httpx
 from fastmcp import FastMCP
 from whoopy import WhoopClient
 
@@ -30,6 +32,25 @@ mcp = FastMCP("Whoop API MCP Server")
 # Initialize Whoop client
 whoop_client: WhoopClient | None = None
 
+# Token path for direct API calls (workaround for whoopy bug)
+_token_path: Path | None = None
+
+WHOOP_API_BASE = "https://api.prod.whoop.com/developer/v2"
+
+
+def _make_api_request(endpoint: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Make a direct API request to WHOOP API (bypasses whoopy for buggy endpoints)."""
+    if not _token_path or not _token_path.exists():
+        raise RuntimeError("Token file not available")
+
+    with open(_token_path) as f:
+        token_data = json.load(f)
+
+    headers = {"Authorization": f"Bearer {token_data['access_token']}"}
+    response = httpx.get(f"{WHOOP_API_BASE}/{endpoint}", headers=headers, params=params)
+    response.raise_for_status()
+    return response.json()
+
 
 def _serialize_model(obj: Any) -> Any:
     """Convert Pydantic models to dictionaries, handling nested objects."""
@@ -46,7 +67,7 @@ def _serialize_model(obj: Any) -> Any:
 
 def initialize_whoop_client() -> None:
     """Initialize the Whoop client using config file and saved token."""
-    global whoop_client
+    global whoop_client, _token_path
 
     config_path = Path(__file__).parent.parent / "config" / "whoop_config.json"
     token_path = Path(__file__).parent.parent / "config" / ".whoop_token.json"
@@ -64,6 +85,9 @@ def initialize_whoop_client() -> None:
             "Token file not found. Please run 'python src/test_auth.py' first to authenticate."
         )
         return
+
+    # Store token path for direct API calls
+    _token_path = token_path
 
     try:
         # Initialize client from config and token files
@@ -286,42 +310,15 @@ def get_average_strain(days: int = 7) -> dict[str, Any]:
 
 
 @mcp.tool()
-def get_recovery_for_cycle(cycle_id: int) -> dict[str, Any]:
-    """
-    Get recovery data for a specific cycle.
-
-    Args:
-        cycle_id: The ID of the cycle to get recovery for
-
-    Returns:
-        Dictionary containing the recovery data
-    """
-    if not whoop_client:
-        return {"error": "Not authenticated with Whoop"}
-
-    try:
-        recovery = whoop_client.recovery.get_for_cycle(cycle_id)
-        if not recovery:
-            return {"error": f"No recovery found for cycle {cycle_id}"}
-        return {
-            "recovery": _serialize_model(recovery),
-            "timestamp": datetime.now().isoformat(),
-        }
-    except Exception as e:
-        logger.error(f"Error getting recovery for cycle {cycle_id}: {str(e)}")
-        return {"error": str(e)}
-
-
-@mcp.tool()
 def get_recoveries(days: int = 10) -> list[dict[str, Any]]:
     """
-    Get multiple recovery entries from Whoop API.
+    Get recovery entries including HRV, RHR, recovery score, SpO2, and skin temperature.
 
     Args:
         days: Number of days to fetch (default: 10)
 
     Returns:
-        List of recovery data dictionaries
+        List of recovery data dictionaries with scores and physiological metrics
     """
     if not whoop_client:
         return [{"error": "Not authenticated with Whoop"}]
@@ -330,16 +327,24 @@ def get_recoveries(days: int = 10) -> list[dict[str, Any]]:
         end = datetime.now()
         start = end - timedelta(days=days)
 
-        recoveries = whoop_client.recovery.get_all(start=start, end=end)
-        if not recoveries:
+        # Use direct API call (workaround for whoopy bug with wrong endpoint)
+        params = {
+            "start": start.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+            "end": end.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+            "limit": 25,
+        }
+        data = _make_api_request("recovery", params)
+        records = data.get("records", [])
+
+        if not records:
             return [{"error": "No recovery data available"}]
 
         return [
             {
-                "recovery": _serialize_model(recovery),
+                "recovery": record,
                 "timestamp": datetime.now().isoformat(),
             }
-            for recovery in recoveries
+            for record in records
         ]
     except Exception as e:
         logger.error(f"Error getting recoveries: {str(e)}")
@@ -597,6 +602,91 @@ def get_average_sleep_hours(days: int = 7) -> dict[str, Any]:
         }
     except Exception as e:
         logger.error(f"Error calculating average sleep: {str(e)}")
+        return {"error": str(e)}
+
+
+@mcp.tool()
+def get_health_summary(days: int = 3) -> dict[str, Any]:
+    """
+    Get a comprehensive health summary combining recovery, sleep, and strain data.
+    This is the best tool for analyzing overall health status and trends.
+
+    Args:
+        days: Number of days to analyze (default: 3)
+
+    Returns:
+        Dictionary with daily entries containing recovery score, HRV, RHR,
+        sleep hours/performance, and strain for each day
+    """
+    if not whoop_client:
+        return {"error": "Not authenticated with Whoop"}
+
+    try:
+        end = datetime.now()
+        start = end - timedelta(days=days)
+
+        # Get recovery data (includes HRV, RHR, and links to sleep_id)
+        params = {
+            "start": start.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+            "end": end.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+            "limit": 25,
+        }
+        recovery_data = _make_api_request("recovery", params)
+        recoveries = {r["cycle_id"]: r for r in recovery_data.get("records", [])}
+
+        # Get cycles (includes strain)
+        cycles = whoop_client.cycles.get_all(start=start, end=end)
+
+        # Get sleep data and index by sleep_id
+        sleeps = whoop_client.sleep.get_all(start=start, end=end)
+        sleep_by_id = {str(s.id): s for s in sleeps}
+
+        # Combine into daily summaries
+        daily_summaries = []
+        for cycle in cycles:
+            cycle_id = cycle.id
+            recovery = recoveries.get(cycle_id, {})
+            recovery_score = recovery.get("score", {})
+
+            # Get sleep via recovery's sleep_id reference
+            sleep_id = recovery.get("sleep_id")
+            sleep = sleep_by_id.get(sleep_id) if sleep_id else None
+
+            summary = {
+                "date": cycle.start.strftime("%Y-%m-%d") if cycle.start else None,
+                "cycle_id": cycle_id,
+                "recovery": {
+                    "score": recovery_score.get("recovery_score"),
+                    "hrv_rmssd_milli": recovery_score.get("hrv_rmssd_milli"),
+                    "resting_heart_rate": recovery_score.get("resting_heart_rate"),
+                    "spo2_percentage": recovery_score.get("spo2_percentage"),
+                    "skin_temp_celsius": recovery_score.get("skin_temp_celsius"),
+                },
+                "strain": cycle.score.strain if cycle.score else None,
+                "calories": cycle.score.kilojoule / 4.184 if cycle.score else None,
+            }
+
+            if sleep:
+                summary["sleep"] = {
+                    "hours": sleep.duration_hours,
+                    "performance": (
+                        sleep.score.sleep_performance_percentage if sleep.score else None
+                    ),
+                    "efficiency": (
+                        sleep.score.sleep_efficiency_percentage if sleep.score else None
+                    ),
+                    "respiratory_rate": (sleep.score.respiratory_rate if sleep.score else None),
+                }
+
+            daily_summaries.append(summary)
+
+        return {
+            "days_analyzed": days,
+            "daily_summaries": daily_summaries,
+            "timestamp": datetime.now().isoformat(),
+        }
+    except Exception as e:
+        logger.error(f"Error getting health summary: {str(e)}")
         return {"error": str(e)}
 
 

@@ -313,6 +313,67 @@ def get_recovery_for_cycle(cycle_id: int) -> dict[str, Any]:
 
 
 @mcp.tool()
+def get_recoveries(days: int = 10) -> list[dict[str, Any]]:
+    """
+    Get multiple recovery entries from Whoop API.
+
+    Args:
+        days: Number of days to fetch (default: 10)
+
+    Returns:
+        List of recovery data dictionaries
+    """
+    if not whoop_client:
+        return [{"error": "Not authenticated with Whoop"}]
+
+    try:
+        end = datetime.now()
+        start = end - timedelta(days=days)
+
+        recoveries = whoop_client.recovery.get_all(start=start, end=end)
+        if not recoveries:
+            return [{"error": "No recovery data available"}]
+
+        return [
+            {
+                "recovery": _serialize_model(recovery),
+                "timestamp": datetime.now().isoformat(),
+            }
+            for recovery in recoveries
+        ]
+    except Exception as e:
+        logger.error(f"Error getting recoveries: {str(e)}")
+        return [{"error": str(e)}]
+
+
+@mcp.tool()
+def get_sleep_for_cycle(cycle_id: int) -> dict[str, Any]:
+    """
+    Get sleep data for a specific cycle.
+
+    Args:
+        cycle_id: The ID of the cycle to get sleep for
+
+    Returns:
+        Dictionary containing the sleep data for the cycle
+    """
+    if not whoop_client:
+        return {"error": "Not authenticated with Whoop"}
+
+    try:
+        sleep = whoop_client.cycles.get_sleep(cycle_id)
+        if not sleep:
+            return {"error": f"No sleep found for cycle {cycle_id}"}
+        return {
+            "sleep": _serialize_model(sleep),
+            "timestamp": datetime.now().isoformat(),
+        }
+    except Exception as e:
+        logger.error(f"Error getting sleep for cycle {cycle_id}: {str(e)}")
+        return {"error": str(e)}
+
+
+@mcp.tool()
 def get_latest_sleep() -> dict[str, Any]:
     """
     Get the latest sleep data from Whoop.
@@ -458,6 +519,41 @@ def get_workout_by_id(workout_id: str) -> dict[str, Any]:
     except Exception as e:
         logger.error(f"Error getting workout {workout_id}: {str(e)}")
         return {"error": str(e)}
+
+
+@mcp.tool()
+def get_workouts_by_sport(sport_name: str, days: int = 10) -> list[dict[str, Any]]:
+    """
+    Get workouts filtered by sport type from Whoop API.
+
+    Args:
+        sport_name: Name of the sport (e.g., 'running', 'cycling', 'weightlifting')
+        days: Number of days to fetch (default: 10)
+
+    Returns:
+        List of workout data dictionaries for the specified sport
+    """
+    if not whoop_client:
+        return [{"error": "Not authenticated with Whoop"}]
+
+    try:
+        end = datetime.now()
+        start = end - timedelta(days=days)
+
+        workouts = whoop_client.workouts.get_by_sport(sport_name=sport_name, start=start, end=end)
+        if not workouts:
+            return [{"error": f"No workout data available for sport '{sport_name}'"}]
+
+        return [
+            {
+                "workout": _serialize_model(workout),
+                "timestamp": datetime.now().isoformat(),
+            }
+            for workout in workouts
+        ]
+    except Exception as e:
+        logger.error(f"Error getting workouts for sport {sport_name}: {str(e)}")
+        return [{"error": str(e)}]
 
 
 @mcp.tool()

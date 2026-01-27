@@ -174,6 +174,28 @@ def test_get_sleeps():
 
 
 @pytest.mark.integration
+def test_get_sleep_for_cycle():
+    """Verify get_sleep_for_cycle works with a real cycle."""
+    cycles_result = whoop_server.get_cycles.fn(days=7)
+
+    if is_auth_error(cycles_result[0] if cycles_result else {}):
+        pytest.skip("Token expired - run: uv run python src/test_auth.py")
+
+    if not cycles_result or "error" in cycles_result[0]:
+        pytest.skip("No cycles available to test sleep")
+
+    cycle_id = cycles_result[0]["cycle"]["id"]
+    result = whoop_server.get_sleep_for_cycle.fn(cycle_id=cycle_id)
+
+    if "error" in result:
+        print(f"⚠ No sleep for cycle {cycle_id}")
+    else:
+        assert "sleep" in result
+        assert "timestamp" in result
+        print(f"✓ Sleep retrieved for cycle {cycle_id}")
+
+
+@pytest.mark.integration
 def test_get_average_sleep_hours():
     """Verify average sleep calculation works with real data."""
     result = whoop_server.get_average_sleep_hours.fn(days=7)
@@ -213,6 +235,39 @@ def test_get_workouts():
         print("⚠ No workout data available")
 
 
+@pytest.mark.integration
+def test_get_workouts_by_sport():
+    """Verify get_workouts_by_sport filters workouts by sport type."""
+    # First get some workouts to see what sports are available
+    all_workouts = whoop_server.get_workouts.fn(days=30)
+
+    if is_auth_error(all_workouts[0] if all_workouts else {}):
+        pytest.skip("Token expired - run: uv run python src/test_auth.py")
+
+    if not all_workouts or "error" in all_workouts[0]:
+        pytest.skip("No workouts available to test sport filtering")
+
+    # Extract a sport name from available workouts
+    sport_name = all_workouts[0]["workout"].get("sport_name")
+    if not sport_name:
+        pytest.skip("No sport name found in workout data")
+
+    result = whoop_server.get_workouts_by_sport.fn(sport_name=sport_name, days=30)
+
+    if is_auth_error(result[0] if result else {}):
+        pytest.skip("Token expired - run: uv run python src/test_auth.py")
+
+    assert isinstance(result, list)
+    if result and "error" not in result[0]:
+        assert "workout" in result[0]
+        # Verify all returned workouts match the sport
+        for workout_data in result:
+            assert workout_data["workout"]["sport_name"] == sport_name
+        print(f"✓ Retrieved {len(result)} '{sport_name}' workouts")
+    else:
+        print(f"⚠ No workouts available for sport '{sport_name}'")
+
+
 # --- Recovery Tools ---
 
 
@@ -235,3 +290,19 @@ def test_get_recovery_for_cycle():
     else:
         assert "recovery" in result
         print(f"✓ Recovery retrieved for cycle {cycle_id}")
+
+
+@pytest.mark.integration
+def test_get_recoveries():
+    """Verify get_recoveries returns list of recovery entries."""
+    result = whoop_server.get_recoveries.fn(days=7)
+
+    if is_auth_error(result[0] if result else {}):
+        pytest.skip("Token expired - run: uv run python src/test_auth.py")
+
+    assert isinstance(result, list)
+    if result and "error" not in result[0]:
+        assert "recovery" in result[0]
+        print(f"✓ Retrieved {len(result)} recovery entries")
+    else:
+        print("⚠ No recovery data available")

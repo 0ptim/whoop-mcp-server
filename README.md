@@ -113,6 +113,7 @@ Once connected, your agent can use these tools to query your WHOOP data:
 
 ### Sleep
 
+- `get_sleep_for_cycle(cycle_id)` - Get sleep data for a specific cycle
 - `get_latest_sleep` - Get the most recent sleep data
 - `get_sleeps(days)` - Get sleep entries for the specified number of days
 - `get_sleep_by_id(sleep_id)` - Get a specific sleep entry by ID
@@ -121,11 +122,13 @@ Once connected, your agent can use these tools to query your WHOOP data:
 ### Recovery
 
 - `get_recovery_for_cycle(cycle_id)` - Get recovery data for a specific cycle
+- `get_recoveries(days)` - Get multiple recovery entries for a time period
 
 ### Workouts
 
 - `get_workouts(days)` - Get workout entries for the specified number of days
 - `get_workout_by_id(workout_id)` - Get a specific workout by ID
+- `get_workouts_by_sport(sport_name, days)` - Get workouts filtered by sport type
 
 ## Troubleshooting
 

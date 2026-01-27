@@ -16,11 +16,13 @@ from whoopy import WhoopClient
 
 # Configure logging
 logging.basicConfig(
-    level=logging.DEBUG,
+    level=logging.WARNING,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     stream=sys.stderr,
 )
+# Set our logger to INFO so we see our own messages
 logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 
 # Create MCP server
 mcp = FastMCP("Whoop API MCP Server")
@@ -58,7 +60,9 @@ def initialize_whoop_client() -> None:
         return
 
     if not token_path.exists():
-        logger.error(f"Token file not found. Please run 'python src/test_auth.py' first to authenticate.")
+        logger.error(
+            f"Token file not found. Please run 'python src/test_auth.py' first to authenticate."
+        )
         return
 
     try:
@@ -228,7 +232,10 @@ def get_cycle_by_id(cycle_id: int) -> Dict[str, Any]:
         cycle = whoop_client.cycles.get_by_id(cycle_id)
         if not cycle:
             return {"error": f"No cycle found with ID {cycle_id}"}
-        return {"cycle": _serialize_model(cycle), "timestamp": datetime.now().isoformat()}
+        return {
+            "cycle": _serialize_model(cycle),
+            "timestamp": datetime.now().isoformat(),
+        }
     except Exception as e:
         logger.error(f"Error getting cycle {cycle_id}: {str(e)}")
         return {"error": str(e)}
@@ -296,7 +303,10 @@ def get_recovery_for_cycle(cycle_id: int) -> Dict[str, Any]:
         recovery = whoop_client.recovery.get_for_cycle(cycle_id)
         if not recovery:
             return {"error": f"No recovery found for cycle {cycle_id}"}
-        return {"recovery": _serialize_model(recovery), "timestamp": datetime.now().isoformat()}
+        return {
+            "recovery": _serialize_model(recovery),
+            "timestamp": datetime.now().isoformat(),
+        }
     except Exception as e:
         logger.error(f"Error getting recovery for cycle {cycle_id}: {str(e)}")
         return {"error": str(e)}
@@ -380,7 +390,10 @@ def get_sleep_by_id(sleep_id: str) -> Dict[str, Any]:
         sleep = whoop_client.sleep.get_by_id(sleep_id)
         if not sleep:
             return {"error": f"No sleep found with ID {sleep_id}"}
-        return {"sleep": _serialize_model(sleep), "timestamp": datetime.now().isoformat()}
+        return {
+            "sleep": _serialize_model(sleep),
+            "timestamp": datetime.now().isoformat(),
+        }
     except Exception as e:
         logger.error(f"Error getting sleep {sleep_id}: {str(e)}")
         return {"error": str(e)}
@@ -409,7 +422,10 @@ def get_workouts(days: int = 10) -> List[Dict[str, Any]]:
             return [{"error": "No workout data available"}]
 
         return [
-            {"workout": _serialize_model(workout), "timestamp": datetime.now().isoformat()}
+            {
+                "workout": _serialize_model(workout),
+                "timestamp": datetime.now().isoformat(),
+            }
             for workout in workouts
         ]
     except Exception as e:
@@ -435,7 +451,10 @@ def get_workout_by_id(workout_id: str) -> Dict[str, Any]:
         workout = whoop_client.workouts.get_by_id(workout_id)
         if not workout:
             return {"error": f"No workout found with ID {workout_id}"}
-        return {"workout": _serialize_model(workout), "timestamp": datetime.now().isoformat()}
+        return {
+            "workout": _serialize_model(workout),
+            "timestamp": datetime.now().isoformat(),
+        }
     except Exception as e:
         logger.error(f"Error getting workout {workout_id}: {str(e)}")
         return {"error": str(e)}

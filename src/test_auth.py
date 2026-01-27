@@ -4,8 +4,8 @@ Test script for WHOOP OAuth authentication using whoopy library.
 This will help complete the OAuth flow and save tokens for later use.
 """
 
-import sys
 import json
+import sys
 from pathlib import Path
 
 # Add parent directory to path for imports

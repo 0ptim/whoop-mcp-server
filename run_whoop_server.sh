@@ -18,4 +18,4 @@ fi
 echo "Activated virtual environment" >&2
 
 # Run the WHOOP server
-python src/whoop_http_server.py 
+python src/whoop_http_server.py

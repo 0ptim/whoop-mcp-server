@@ -5,11 +5,11 @@ This server exposes methods to query the Whoop API for cycles, recovery, sleep, 
 Uses the whoopy library (v0.3.0+) with OAuth2 authentication.
 """
 
-import sys
-from pathlib import Path
-from typing import Any, Dict, List, Optional
-from datetime import datetime, timedelta
 import logging
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
 
 from fastmcp import FastMCP
 from whoopy import WhoopClient
@@ -28,7 +28,7 @@ logger.setLevel(logging.INFO)
 mcp = FastMCP("Whoop API MCP Server")
 
 # Initialize Whoop client
-whoop_client: Optional[WhoopClient] = None
+whoop_client: WhoopClient | None = None
 
 
 def _serialize_model(obj: Any) -> Any:
@@ -55,13 +55,13 @@ def initialize_whoop_client() -> None:
     logger.info(f"Looking for token at: {token_path}")
 
     if not config_path.exists():
-        logger.error(f"Config file not found. Please create config/whoop_config.json")
+        logger.error("Config file not found. Please create config/whoop_config.json")
         logger.error(f"Expected config at: {config_path}")
         return
 
     if not token_path.exists():
         logger.error(
-            f"Token file not found. Please run 'python src/test_auth.py' first to authenticate."
+            "Token file not found. Please run 'python src/test_auth.py' first to authenticate."
         )
         return
 
@@ -77,7 +77,7 @@ def initialize_whoop_client() -> None:
 
 
 @mcp.tool()
-def check_auth_status() -> Dict[str, Any]:
+def check_auth_status() -> dict[str, Any]:
     """
     Check if we're authenticated with Whoop.
 
@@ -101,7 +101,7 @@ def check_auth_status() -> Dict[str, Any]:
 
 
 @mcp.tool()
-def get_user_profile() -> Dict[str, Any]:
+def get_user_profile() -> dict[str, Any]:
     """
     Get the user's profile from Whoop.
 
@@ -123,7 +123,7 @@ def get_user_profile() -> Dict[str, Any]:
 
 
 @mcp.tool()
-def get_user_body_measurements() -> Dict[str, Any]:
+def get_user_body_measurements() -> dict[str, Any]:
     """
     Get the user's body measurements from Whoop.
 
@@ -145,7 +145,7 @@ def get_user_body_measurements() -> Dict[str, Any]:
 
 
 @mcp.tool()
-def get_latest_cycle() -> Dict[str, Any]:
+def get_latest_cycle() -> dict[str, Any]:
     """
     Get the latest cycle data from Whoop.
 
@@ -184,7 +184,7 @@ def get_latest_cycle() -> Dict[str, Any]:
 
 
 @mcp.tool()
-def get_cycles(days: int = 10) -> List[Dict[str, Any]]:
+def get_cycles(days: int = 10) -> list[dict[str, Any]]:
     """
     Get multiple cycles from Whoop API.
 
@@ -215,7 +215,7 @@ def get_cycles(days: int = 10) -> List[Dict[str, Any]]:
 
 
 @mcp.tool()
-def get_cycle_by_id(cycle_id: int) -> Dict[str, Any]:
+def get_cycle_by_id(cycle_id: int) -> dict[str, Any]:
     """
     Get a specific cycle by its ID from Whoop API.
 
@@ -242,7 +242,7 @@ def get_cycle_by_id(cycle_id: int) -> Dict[str, Any]:
 
 
 @mcp.tool()
-def get_average_strain(days: int = 7) -> Dict[str, Any]:
+def get_average_strain(days: int = 7) -> dict[str, Any]:
     """
     Calculate average strain over the specified number of days.
 
@@ -286,7 +286,7 @@ def get_average_strain(days: int = 7) -> Dict[str, Any]:
 
 
 @mcp.tool()
-def get_recovery_for_cycle(cycle_id: int) -> Dict[str, Any]:
+def get_recovery_for_cycle(cycle_id: int) -> dict[str, Any]:
     """
     Get recovery data for a specific cycle.
 
@@ -313,7 +313,7 @@ def get_recovery_for_cycle(cycle_id: int) -> Dict[str, Any]:
 
 
 @mcp.tool()
-def get_latest_sleep() -> Dict[str, Any]:
+def get_latest_sleep() -> dict[str, Any]:
     """
     Get the latest sleep data from Whoop.
 
@@ -342,7 +342,7 @@ def get_latest_sleep() -> Dict[str, Any]:
 
 
 @mcp.tool()
-def get_sleeps(days: int = 10) -> List[Dict[str, Any]]:
+def get_sleeps(days: int = 10) -> list[dict[str, Any]]:
     """
     Get multiple sleep entries from Whoop API.
 
@@ -373,7 +373,7 @@ def get_sleeps(days: int = 10) -> List[Dict[str, Any]]:
 
 
 @mcp.tool()
-def get_sleep_by_id(sleep_id: str) -> Dict[str, Any]:
+def get_sleep_by_id(sleep_id: str) -> dict[str, Any]:
     """
     Get a specific sleep entry by its ID from Whoop API.
 
@@ -400,7 +400,7 @@ def get_sleep_by_id(sleep_id: str) -> Dict[str, Any]:
 
 
 @mcp.tool()
-def get_workouts(days: int = 10) -> List[Dict[str, Any]]:
+def get_workouts(days: int = 10) -> list[dict[str, Any]]:
     """
     Get multiple workout entries from Whoop API.
 
@@ -434,7 +434,7 @@ def get_workouts(days: int = 10) -> List[Dict[str, Any]]:
 
 
 @mcp.tool()
-def get_workout_by_id(workout_id: str) -> Dict[str, Any]:
+def get_workout_by_id(workout_id: str) -> dict[str, Any]:
     """
     Get a specific workout by its ID from Whoop API.
 
@@ -461,7 +461,7 @@ def get_workout_by_id(workout_id: str) -> Dict[str, Any]:
 
 
 @mcp.tool()
-def get_average_sleep_hours(days: int = 7) -> Dict[str, Any]:
+def get_average_sleep_hours(days: int = 7) -> dict[str, Any]:
     """
     Calculate average sleep duration over the specified number of days.
 

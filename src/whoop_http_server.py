@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """
 HTTP server for Whoop API integration.
-This server exposes HTTP endpoints to query the Whoop API for cycles, recovery, sleep, and workout data.
+This server exposes HTTP endpoints to query the Whoop API for cycles,
+recovery, sleep, and workout data.
 Uses the whoopy library (v0.3.0+) with OAuth2 authentication.
 """
 
-import sys
-from pathlib import Path
-from typing import Any, Dict, List, Optional
-from datetime import datetime, timedelta
 import logging
-from fastapi import FastAPI, HTTPException
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+
 import uvicorn
+from fastapi import FastAPI, HTTPException
 from whoopy import WhoopClient
 
 # Configure logging
@@ -32,7 +34,7 @@ app = FastAPI(
 )
 
 # Initialize Whoop client
-whoop_client: Optional[WhoopClient] = None
+whoop_client: WhoopClient | None = None
 
 
 def _serialize_model(obj: Any) -> Any:
@@ -59,13 +61,11 @@ def initialize_whoop_client() -> None:
     logger.info(f"Looking for token at: {token_path}")
 
     if not config_path.exists():
-        logger.error(f"Config file not found. Please create config/whoop_config.json")
+        logger.error("Config file not found. Please create config/whoop_config.json")
         return
 
     if not token_path.exists():
-        logger.error(
-            f"Token file not found. Please run 'python src/test_auth.py' first."
-        )
+        logger.error("Token file not found. Please run 'python src/test_auth.py' first.")
         return
 
     try:
@@ -78,7 +78,7 @@ def initialize_whoop_client() -> None:
 
 
 @app.get("/auth/status")
-def check_auth_status() -> Dict[str, Any]:
+def check_auth_status() -> dict[str, Any]:
     """Check if we're authenticated with Whoop."""
     if not whoop_client:
         return {"authenticated": False, "message": "Not authenticated with Whoop"}
@@ -95,7 +95,7 @@ def check_auth_status() -> Dict[str, Any]:
 
 
 @app.get("/user/profile")
-def get_user_profile() -> Dict[str, Any]:
+def get_user_profile() -> dict[str, Any]:
     """Get the user's profile from Whoop."""
     if not whoop_client:
         raise HTTPException(status_code=401, detail="Not authenticated with Whoop")
@@ -105,11 +105,11 @@ def get_user_profile() -> Dict[str, Any]:
         return _serialize_model(profile)
     except Exception as e:
         logger.error(f"Error getting profile: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/user/measurements")
-def get_user_measurements() -> Dict[str, Any]:
+def get_user_measurements() -> dict[str, Any]:
     """Get the user's body measurements from Whoop."""
     if not whoop_client:
         raise HTTPException(status_code=401, detail="Not authenticated with Whoop")
@@ -119,11 +119,11 @@ def get_user_measurements() -> Dict[str, Any]:
         return _serialize_model(measurements)
     except Exception as e:
         logger.error(f"Error getting measurements: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/cycles/latest")
-def get_latest_cycle() -> Dict[str, Any]:
+def get_latest_cycle() -> dict[str, Any]:
     """Get the latest cycle data from Whoop."""
     if not whoop_client:
         raise HTTPException(status_code=401, detail="Not authenticated with Whoop")
@@ -141,11 +141,11 @@ def get_latest_cycle() -> Dict[str, Any]:
         raise
     except Exception as e:
         logger.error(f"Error getting latest cycle: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/cycles")
-def get_cycles(days: int = 10) -> List[Dict[str, Any]]:
+def get_cycles(days: int = 10) -> list[dict[str, Any]]:
     """Get multiple cycles from Whoop API."""
     if not whoop_client:
         raise HTTPException(status_code=401, detail="Not authenticated with Whoop")
@@ -163,11 +163,11 @@ def get_cycles(days: int = 10) -> List[Dict[str, Any]]:
         raise
     except Exception as e:
         logger.error(f"Error getting cycles: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/cycles/{cycle_id}")
-def get_cycle_by_id(cycle_id: int) -> Dict[str, Any]:
+def get_cycle_by_id(cycle_id: int) -> dict[str, Any]:
     """Get a specific cycle by ID."""
     if not whoop_client:
         raise HTTPException(status_code=401, detail="Not authenticated with Whoop")
@@ -181,11 +181,11 @@ def get_cycle_by_id(cycle_id: int) -> Dict[str, Any]:
         raise
     except Exception as e:
         logger.error(f"Error getting cycle {cycle_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/strain/average")
-def get_average_strain(days: int = 7) -> Dict[str, Any]:
+def get_average_strain(days: int = 7) -> dict[str, Any]:
     """Calculate average strain over the specified number of days."""
     if not whoop_client:
         raise HTTPException(status_code=401, detail="Not authenticated with Whoop")
@@ -198,9 +198,7 @@ def get_average_strain(days: int = 7) -> Dict[str, Any]:
         if not cycles:
             raise HTTPException(status_code=404, detail="No cycle data available")
 
-        strains = [
-            c.score.strain for c in cycles if c.score and c.score.strain is not None
-        ]
+        strains = [c.score.strain for c in cycles if c.score and c.score.strain is not None]
         if not strains:
             raise HTTPException(status_code=404, detail="No strain data available")
 
@@ -215,11 +213,11 @@ def get_average_strain(days: int = 7) -> Dict[str, Any]:
         raise
     except Exception as e:
         logger.error(f"Error calculating strain: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/sleep/latest")
-def get_latest_sleep() -> Dict[str, Any]:
+def get_latest_sleep() -> dict[str, Any]:
     """Get the latest sleep data from Whoop."""
     if not whoop_client:
         raise HTTPException(status_code=401, detail="Not authenticated with Whoop")
@@ -237,11 +235,11 @@ def get_latest_sleep() -> Dict[str, Any]:
         raise
     except Exception as e:
         logger.error(f"Error getting latest sleep: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/sleep")
-def get_sleeps(days: int = 10) -> List[Dict[str, Any]]:
+def get_sleeps(days: int = 10) -> list[dict[str, Any]]:
     """Get multiple sleep entries from Whoop API."""
     if not whoop_client:
         raise HTTPException(status_code=401, detail="Not authenticated with Whoop")
@@ -259,11 +257,11 @@ def get_sleeps(days: int = 10) -> List[Dict[str, Any]]:
         raise
     except Exception as e:
         logger.error(f"Error getting sleeps: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/sleep/{sleep_id}")
-def get_sleep_by_id(sleep_id: str) -> Dict[str, Any]:
+def get_sleep_by_id(sleep_id: str) -> dict[str, Any]:
     """Get a specific sleep entry by ID."""
     if not whoop_client:
         raise HTTPException(status_code=401, detail="Not authenticated with Whoop")
@@ -277,11 +275,11 @@ def get_sleep_by_id(sleep_id: str) -> Dict[str, Any]:
         raise
     except Exception as e:
         logger.error(f"Error getting sleep {sleep_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/sleep/average")
-def get_average_sleep(days: int = 7) -> Dict[str, Any]:
+def get_average_sleep(days: int = 7) -> dict[str, Any]:
     """Calculate average sleep duration over the specified number of days."""
     if not whoop_client:
         raise HTTPException(status_code=401, detail="Not authenticated with Whoop")
@@ -295,11 +293,7 @@ def get_average_sleep(days: int = 7) -> Dict[str, Any]:
             raise HTTPException(status_code=404, detail="No sleep data available")
 
         # Filter for main sleeps only (not naps)
-        durations = [
-            s.duration_hours
-            for s in sleeps
-            if s.duration_hours is not None and not s.nap
-        ]
+        durations = [s.duration_hours for s in sleeps if s.duration_hours is not None and not s.nap]
         if not durations:
             raise HTTPException(status_code=404, detail="No main sleep data available")
 
@@ -314,11 +308,11 @@ def get_average_sleep(days: int = 7) -> Dict[str, Any]:
         raise
     except Exception as e:
         logger.error(f"Error calculating average sleep: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/workouts")
-def get_workouts(days: int = 14) -> List[Dict[str, Any]]:
+def get_workouts(days: int = 14) -> list[dict[str, Any]]:
     """Get multiple workout entries from Whoop API."""
     if not whoop_client:
         raise HTTPException(status_code=401, detail="Not authenticated with Whoop")
@@ -336,11 +330,11 @@ def get_workouts(days: int = 14) -> List[Dict[str, Any]]:
         raise
     except Exception as e:
         logger.error(f"Error getting workouts: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/workouts/{workout_id}")
-def get_workout_by_id(workout_id: str) -> Dict[str, Any]:
+def get_workout_by_id(workout_id: str) -> dict[str, Any]:
     """Get a specific workout by ID."""
     if not whoop_client:
         raise HTTPException(status_code=401, detail="Not authenticated with Whoop")
@@ -348,19 +342,17 @@ def get_workout_by_id(workout_id: str) -> Dict[str, Any]:
     try:
         workout = whoop_client.workouts.get_by_id(workout_id)
         if not workout:
-            raise HTTPException(
-                status_code=404, detail=f"Workout {workout_id} not found"
-            )
+            raise HTTPException(status_code=404, detail=f"Workout {workout_id} not found")
         return _serialize_model(workout)
     except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Error getting workout {workout_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/recovery/{cycle_id}")
-def get_recovery_for_cycle(cycle_id: int) -> Dict[str, Any]:
+def get_recovery_for_cycle(cycle_id: int) -> dict[str, Any]:
     """Get recovery data for a specific cycle."""
     if not whoop_client:
         raise HTTPException(status_code=401, detail="Not authenticated with Whoop")
@@ -368,15 +360,13 @@ def get_recovery_for_cycle(cycle_id: int) -> Dict[str, Any]:
     try:
         recovery = whoop_client.recovery.get_for_cycle(cycle_id)
         if not recovery:
-            raise HTTPException(
-                status_code=404, detail=f"Recovery for cycle {cycle_id} not found"
-            )
+            raise HTTPException(status_code=404, detail=f"Recovery for cycle {cycle_id} not found")
         return _serialize_model(recovery)
     except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Error getting recovery for cycle {cycle_id}: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 def main() -> None:

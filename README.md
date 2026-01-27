@@ -6,7 +6,7 @@ _(unofficial)_
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![MCP](https://img.shields.io/badge/MCP-Compatible-green.svg)](https://modelcontextprotocol.io)
 
 A Model Context Protocol (MCP) server that provides access to the WHOOP API, allowing AI assistants like Claude Code, Cursor, etc. to query your cycles, recovery, sleep, strain, and workout data.
@@ -25,6 +25,10 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 git clone https://github.com/0ptim/whoop-mcp-server.git
 cd whoop-mcp-server
 uv sync
+
+# Optional: Install dev dependencies (for contributing)
+uv sync --all-extras
+uv run pre-commit install  # Sets up pre-commit hooks
 ```
 
 ### 2. Get WHOOP API Credentials
@@ -137,6 +141,30 @@ The token auto-refreshes, but if issues persist:
 ```bash
 rm config/.whoop_token.json
 uv run python src/test_auth.py
+```
+
+## Development
+
+### Code Quality Tools
+
+This project uses modern Python tooling (2026 best practices):
+
+- **Ruff** - Ultra-fast linter AND formatter (replaces Black, Flake8, isort, pyupgrade)
+- **MyPy** - Type checking
+- **Pre-commit hooks** - Automated checks before every commit
+
+```bash
+# Format code
+uv run ruff format src/
+
+# Lint and auto-fix issues
+uv run ruff check src/ --fix
+
+# Type check
+uv run mypy src/
+
+# Setup pre-commit hooks (auto-runs all checks on commit)
+uv run pre-commit install
 ```
 
 ## License

@@ -1,5 +1,7 @@
 # WHOOP MCP Server
 
+_(unofficial)_
+
 A Model Context Protocol (MCP) server that provides access to the WHOOP API, allowing AI assistants like Claude Code, Cursor, etc. to query your cycles, recovery, sleep, strain, and workout data.
 
 ## Quick Start

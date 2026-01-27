@@ -34,11 +34,9 @@ uv sync
 ```bash
 # Copy the example config
 cp config/whoop_config.example.json config/whoop_config.json
-
-# Edit with your credentials
 ```
 
-Edit `config/whoop_config.json`:
+Edit `config/whoop_config.json` and fill in your credentials:
 
 ```json
 {

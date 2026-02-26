@@ -77,23 +77,6 @@ def initialize_whoop_client() -> None:
         logger.error(f"Initialization failed: {str(e)}")
 
 
-@app.get("/auth/status")
-def check_auth_status() -> dict[str, Any]:
-    """Check if we're authenticated with Whoop."""
-    if not whoop_client:
-        return {"authenticated": False, "message": "Not authenticated with Whoop"}
-
-    try:
-        profile = whoop_client.user.get_profile()
-        return {
-            "authenticated": True,
-            "message": "Successfully authenticated with Whoop",
-            "profile": _serialize_model(profile),
-        }
-    except Exception as e:
-        return {"authenticated": False, "message": f"Authentication error: {str(e)}"}
-
-
 @app.get("/user/profile")
 def get_user_profile() -> dict[str, Any]:
     """Get the user's profile from Whoop."""

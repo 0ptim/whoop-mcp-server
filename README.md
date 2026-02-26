@@ -100,7 +100,6 @@ Once connected, your agent can use these tools to query your WHOOP data:
 
 ### User Data
 
-- `check_auth_status` - Verify authentication status
 - `get_user_profile` - Get your profile information
 - `get_user_body_measurements` - Get height, weight, and max heart rate
 

@@ -39,20 +39,6 @@ def is_auth_error(result: dict) -> bool:
 
 
 @pytest.mark.integration
-def test_check_auth_status():
-    """Verify check_auth_status returns valid response."""
-    result = whoop_server.check_auth_status.fn()
-
-    if is_auth_error(result):
-        pytest.skip("Token expired - run: uv run python src/test_auth.py")
-
-    assert "authenticated" in result
-    if result["authenticated"]:
-        assert "profile" in result
-        print("✓ Authenticated")
-
-
-@pytest.mark.integration
 def test_get_user_profile():
     """Verify get_user_profile returns valid data from real API."""
     result = whoop_server.get_user_profile.fn()
@@ -250,8 +236,6 @@ def test_get_health_summary():
             assert "recovery" in first
             assert "strain" in first
             recovery_score = first["recovery"].get("score")
-            print(
-                f"✓ Health summary: {len(summaries)} days, first recovery: {recovery_score}%"
-            )
+            print(f"✓ Health summary: {len(summaries)} days, first recovery: {recovery_score}%")
         else:
             print("⚠ No daily summaries available")

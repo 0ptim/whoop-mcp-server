@@ -107,30 +107,6 @@ def initialize_whoop_client() -> None:
 
 
 @mcp.tool()
-def check_auth_status() -> dict[str, Any]:
-    """
-    Check if we're authenticated with Whoop.
-
-    Returns:
-        Dictionary containing authentication status and profile info if available
-    """
-    if not whoop_client:
-        return {"authenticated": False, "message": "Not authenticated with Whoop"}
-
-    try:
-        # Test authentication by getting profile
-        profile = whoop_client.user.get_profile()
-        return {
-            "authenticated": True,
-            "message": "Successfully authenticated with Whoop",
-            "profile": _serialize_model(profile),
-            "timestamp": datetime.now().isoformat(),
-        }
-    except Exception as e:
-        return {"authenticated": False, "message": f"Authentication error: {str(e)}"}
-
-
-@mcp.tool()
 def get_user_profile() -> dict[str, Any]:
     """
     Get the user's profile from Whoop.

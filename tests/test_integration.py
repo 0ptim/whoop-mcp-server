@@ -47,8 +47,7 @@ def test_get_user_profile():
         pytest.skip("Token expired - run: uv run python src/test_auth.py")
 
     assert "error" not in result, f"API returned error: {result.get('error')}"
-    assert "profile" in result
-    assert "timestamp" in result
+    assert "user_id" in result
     print("✓ User profile retrieved")
 
 

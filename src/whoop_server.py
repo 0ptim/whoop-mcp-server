@@ -119,10 +119,7 @@ def get_user_profile() -> dict[str, Any]:
 
     try:
         profile = whoop_client.user.get_profile()
-        return {
-            "profile": _serialize_model(profile),
-            "timestamp": datetime.now().isoformat(),
-        }
+        return _serialize_model(profile)
     except Exception as e:
         logger.error(f"Error getting user profile: {str(e)}")
         return {"error": str(e)}

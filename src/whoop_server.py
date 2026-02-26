@@ -426,30 +426,33 @@ def get_health_summary(days: int = 3) -> dict[str, Any]:
             sleep_id = recovery.get("sleep_id")
             sleep = sleep_by_id.get(sleep_id) if sleep_id else None
 
+            def _r(v, n=2):
+                return round(v, n) if v is not None else None
+
             summary = {
                 "date": cycle.start.strftime("%Y-%m-%d") if cycle.start else None,
                 "cycle_id": cycle_id,
                 "recovery": {
                     "score": recovery_score.get("recovery_score"),
-                    "hrv_rmssd_milli": recovery_score.get("hrv_rmssd_milli"),
+                    "hrv_rmssd_milli": _r(recovery_score.get("hrv_rmssd_milli")),
                     "resting_heart_rate": recovery_score.get("resting_heart_rate"),
-                    "spo2_percentage": recovery_score.get("spo2_percentage"),
-                    "skin_temp_celsius": recovery_score.get("skin_temp_celsius"),
+                    "spo2_percentage": _r(recovery_score.get("spo2_percentage")),
+                    "skin_temp_celsius": _r(recovery_score.get("skin_temp_celsius")),
                 },
-                "strain": cycle.score.strain if cycle.score else None,
-                "calories": cycle.score.kilojoule / 4.184 if cycle.score else None,
+                "strain": _r(cycle.score.strain if cycle.score else None),
+                "calories": _r(cycle.score.kilojoule / 4.184 if cycle.score else None, 1),
             }
 
             if sleep:
                 summary["sleep"] = {
-                    "hours": sleep.duration_hours,
+                    "hours": _r(sleep.duration_hours),
                     "performance": (
                         sleep.score.sleep_performance_percentage if sleep.score else None
                     ),
                     "efficiency": (
-                        sleep.score.sleep_efficiency_percentage if sleep.score else None
+                        _r(sleep.score.sleep_efficiency_percentage) if sleep.score else None
                     ),
-                    "respiratory_rate": (sleep.score.respiratory_rate if sleep.score else None),
+                    "respiratory_rate": (_r(sleep.score.respiratory_rate) if sleep.score else None),
                 }
 
             daily_summaries.append(summary)
@@ -457,7 +460,6 @@ def get_health_summary(days: int = 3) -> dict[str, Any]:
         return {
             "days_analyzed": days,
             "daily_summaries": daily_summaries,
-            "timestamp": datetime.now().isoformat(),
         }
     except Exception as e:
         logger.error(f"Error getting health summary: {str(e)}")
